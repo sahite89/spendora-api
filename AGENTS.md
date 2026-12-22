@@ -1,8 +1,12 @@
-# Spendora API · 1.0
+# Spendora API · 1.1.1
 
 ## Autonomy and approval
 
 Communicate with the user in Spanish, including plans and verification reports. Use English for code, API names and technical identifiers. Use Spanish (es-ES) for user-facing messages.
+
+### Git operations
+
+Read the applicable Git workflow before branch work or preparing a change for review. Keep reviews read-only. While implementation approval is pending, write only the plan and its directories. In authorized maintenance or implementation, ordinary fetch is allowed. Branch creation, switching, pull and conflict resolution need explicit permission. Permission to create a branch alone does not authorize switching to it. Commit permission alone does not authorize staging. Never commit or push directly to master or develop. Leave history rewrites to the user. Leave staging, commits, pushes, PR publication, merges and branch deletion to the user unless specifically delegated. Use task branches and PRs for integration. Propose English Conventional Commit messages and English PR titles and descriptions for completed changes. Keep plans and user reports in Spanish.
 
 ### Classify the actual change
 
@@ -39,6 +43,7 @@ Read the relevant guides before planning, changing or reviewing each area. Requi
 
 | Area | Guide |
 | --- | --- |
+| Branches, permissions and review | [Git workflow](docs/git-workflow.md) and [PR template](.github/pull_request_template.md) |
 | Product scope, calendar, money and proposed routes | [Product decisions](docs/spendora-design.md) |
 | Project responsibilities, naming, handlers and validators | [Architecture](docs/architecture.md) |
 | Entities, value objects, queries, saves, EF and isolation | [Persistence](docs/persistence.md) |
