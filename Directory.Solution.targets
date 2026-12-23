@@ -1,0 +1,37 @@
+<Project>
+  <!-- Read the solution independently of the filtered NuGet restore graph. -->
+  <Target Name="SpendoraCollectProjects" BeforeTargets="Restore" Condition="'$(SpendoraCiAudit)' == 'true'">
+    <Error Condition="'$(SolutionPath)' != '$(MSBuildThisFileDirectory)spendora-api.slnx' or !Exists('$(SolutionPath)')"
+           Text="Solución inesperada: $(SolutionPath)" />
+    <Error Condition="'$(SpendoraAuditResult)' == '' or Exists('$(SpendoraAuditResult)')"
+           Text="Falta la ruta de evidencia o ya existe: $(SpendoraAuditResult)" />
+    <XmlPeek XmlInputPath="$(SolutionPath)" Query="/Solution//Project">
+      <Output TaskParameter="Result" ItemName="_DeclaredProjects" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(SolutionPath)" Query="/Solution//Project/@Path">
+      <Output TaskParameter="Result" ItemName="_ProjectPaths" />
+    </XmlPeek>
+    <ItemGroup>
+      <_Projects Include="@(_ProjectPaths->'%(FullPath)')" />
+      <_Assets Include="@(_Projects->'%(RootDir)%(Directory)obj/project.assets.json')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_ExpectedCount>@(_DeclaredProjects->Count())</_ExpectedCount>
+    </PropertyGroup>
+    <Error Condition="'$(_ExpectedCount)' == '0' or '@(_Projects->DistinctWithCase()->Count())' != '$(_ExpectedCount)' or '@(_Assets->DistinctWithCase()->Count())' != '$(_ExpectedCount)'"
+           Text="Inventario vacío, rutas ausentes, duplicadas o directorios compartidos: @(_ProjectPaths)" />
+    <Error Condition="'%(_Projects.Extension)' != '.csproj' or !Exists('%(_Projects.Identity)')"
+           Text="Proyecto no compatible o inexistente: %(_Projects.Identity)" />
+    <Error Condition="Exists('%(_Assets.Identity)')" Text="Ya existen activos antes de restaurar: %(_Assets.Identity)" />
+  </Target>
+
+  <Target Name="SpendoraVerifyAudit" AfterTargets="Restore" Condition="'$(SpendoraCiAudit)' == 'true'">
+    <Error Condition="'$(_ExpectedCount)' == '' or '$(_ExpectedCount)' == '0'" Text="No se obtuvo el inventario previo." />
+    <Error Condition="!Exists('%(_Assets.Identity)')" Text="Faltan activos nuevos: %(_Assets.Identity)" />
+    <!-- Prefix values to prevent MSBuild from coercing malformed counters to numbers. -->
+    <Error Condition="'n$(RestoreProjectCount)' != 'n$(_ExpectedCount)' or 'n$(RestoreProjectsAuditedCount)' != 'n$(_ExpectedCount)' or 'n$(RestoreSkippedCount)' != 'n0'"
+           Text="Auditoría incompleta. Esperados=$(_ExpectedCount), restaurados=$(RestoreProjectCount), auditados=$(RestoreProjectsAuditedCount), omitidos=$(RestoreSkippedCount)." />
+    <WriteLinesToFile File="$(SpendoraAuditResult)" Overwrite="true"
+                      Lines="$(_ExpectedCount) $(RestoreProjectCount) $(RestoreProjectsAuditedCount) $(RestoreSkippedCount)" />
+  </Target>
+</Project>
