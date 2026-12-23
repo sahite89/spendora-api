@@ -1,31 +1,35 @@
-<!-- Use an English Conventional Commit title. Write in English. Remove prompts and unused sections or mark them N/A. -->
 ## Summary
-<!-- What changed and why? -->
+
+<!-- Explain the outcome and why it matters. Remove irrelevant sections. -->
 
 ## Changes
-<!-- List the main changes and relevant scope exclusions. -->
 
-## Plan and related work
-<!-- Link the plan and revision, if required. Include the companion PR and merge order for joint work. -->
+<!-- List the main changes. -->
 
 ## Verification
-<!-- List commands, results, checks not run and reasons. Distinguish local checks from CI. -->
+
+<!-- Separate local results, CI results and outstanding checks. -->
 
 ## Impact
-- Database and migrations:
-- API contracts and compatibility with the other repository:
-- Security and privacy:
+
+<!-- Consider compatibility, data, migrations, privacy and security. -->
+
+## Related work
+
+<!-- Link only verified public PRs and ADRs. -->
 
 ## Screenshots
-<!-- Include sanitized before/after images for visual changes when useful. -->
+
+<!-- Include sanitized examples for visible changes when useful. -->
 
 ## Risks and rollback
-<!-- Describe failure modes, recovery steps and remaining work. -->
+
+<!-- Describe material risks and how to revert safely. -->
 
 ## Review checklist
-- [ ] The target branch and scope are correct.
-- [ ] The merge method matches the documented branch strategy.
-- [ ] Required plan approval covers this revision and phase, if applicable.
-- [ ] I reviewed the diff for unrelated files, secrets and personal data.
-- [ ] I documented validation results and outstanding checks.
-- [ ] I reviewed compatibility, documentation and rollback needs.
+
+- [ ] I verified the target branch and merge strategy.
+- [ ] I reviewed the diff and scope.
+- [ ] I documented validation results and pending checks.
+- [ ] I reviewed documentation and compatibility.
+- [ ] I checked for secrets, personal data and private material.
