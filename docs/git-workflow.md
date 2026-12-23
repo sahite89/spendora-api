@@ -47,7 +47,7 @@ An implementation message may also authorize branch creation and switching if it
 ## From request to review
 
 1. Classify the task under AGENTS.md. A review stays read-only. For approved routine maintenance, work on an appropriate task branch. If it is missing, propose its name and request branch permission. A branch label never changes the planning requirement.
-2. For planned work, inspect read-only and create or update only the single Spanish plan and its directories. Present the revision and stop. No Git writes while approval is pending. An uncommitted plan may be present while develop is checked out. Never commit it directly to develop.
+2. For planned work, inspect read-only and create or update only the single Spanish plan and its directories. Present the revision and stop. No Git writes while approval is pending. Keep the plan private on every branch. Check ignore rules and tracking independently. Follow the [work method](work-method.md).
 3. After explicit implementation approval, verify scope and branch permissions. If creating a branch from the current verified base, retain the pending plan at its path and verify its contents afterwards. If changing base might lose work, stop and explain the options. Do not silently relocate or duplicate a plan. Reuse an existing correct task branch.
 4. Implement the authorized phase. Start with affected tests, then run broader checks required by the repository. Record failures and checks not run. Inspect tracked and untracked changes. Keep unrelated work out of the proposed commit.
 5. Report results in Spanish. For each changed repository suggest an English commit message, PR title and body using the [PR template](../.github/pull_request_template.md). For planning-only turns, stop at the plan. For reviews, report findings only.
@@ -55,7 +55,7 @@ An implementation message may also authorize branch creation and switching if it
 
 ## Commits and PRs
 
-Use `type(optional-scope): imperative summary` in English. Omit the parentheses when there is no scope. Use a concise verb, no trailing period and a meaningful scope when useful. Use the same convention for PR titles and final squash subjects. Keep Git-generated merge metadata intact.
+Use `type(optional-scope): imperative summary` in English. Omit the parentheses when there is no scope. Use a concise verb, no trailing period and a meaningful scope when useful. Use the same convention for PR titles and final squash subjects. Prefer fewer than 72 characters, optional lowercase feature scopes and no emoji. Suggest independent logical commits in order, naming exact files and exclusions for each repository. Keep Git-generated merge metadata intact.
 
 | Type | Use | Example |
 | --- | --- | --- |
@@ -71,16 +71,16 @@ Use `type(optional-scope): imperative summary` in English. Omit the parentheses 
 | style | Formatting only | style: normalize indentation |
 | revert | Reversal | revert: restore the previous date filter |
 
-Write the whole PR body in English. Replace prompts with evidence. Mark inapplicable sections N/A or remove them. Give a plan path and revision when applicable. Distinguish local results from GitHub checks. Never claim checks passed without evidence.
+Write the whole PR body in English. Replace prompts with evidence. Mark inapplicable sections N/A or remove them. Exclude private plan identifiers, paths, links, approvals and prompts. Leave all five review boxes unchecked for the human reviewer. Aim for 5–15 lines for small descriptions, 15–35 for standard ones and 35–60+ for complex changes. Remove unused prompts. Distinguish local results from GitHub checks. Never claim checks passed without evidence.
 
 ## Joint changes
 
-Keep the original plan in its host repository. For a new joint plan with both checkouts use the API. Link the same plan from both PRs and cross-link the PRs when available. Use a verified repository URL and a stable commit link where possible. If unpublished, identify the host, path and revision. Never fabricate links.
+Keep the original plan private in its host repository. Record public PRs and ADRs there. Cross-link PRs only through verified public URLs once available. Never invent links or reference local material.
 
 Implement and verify the API contract and tests before Angular within authorized phases. Keep commits, validation and PRs independent. Identify compatible client and API versions, safe merge order, rollback and intermediate states. Prefer additive API changes first, then consumer migration. Remove old contracts only under approved scope after consumers are ready. If neither order is safe, report the blocker.
 
 ## CI and repository settings to configure separately
 
-These are targets for the repository owner. They grant no permission to edit settings or add workflows. Plan CI before implementation. Validate PRs targeting develop and master and pushes to both. Require successful checks only after the actual jobs have run and their names are known. Until then, document local results and pending remote checks.
+Check actual workflows and settings separately against these targets for the repository owner. They grant no permission to edit settings or add workflows. Plan CI before implementation. Validate PRs targeting develop and master and pushes to both. Require successful checks only after the actual jobs have run and their names are known. Until then, document local results and pending remote checks.
 
 Protect both permanent branches with required PRs, successful checks, resolved conversations, administrator enforcement and blocked force pushes and deletion. For solo work, require zero external approvals. Allow merge commits and squash merges. Leave mandatory linear history off. Before enabling strict up-to-date checks, verify the release and return PR paths work without direct writes to protected branches. Report any conflict between settings and this workflow.

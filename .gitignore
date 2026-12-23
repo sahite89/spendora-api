@@ -71,3 +71,9 @@ Thumbs.db
 # JetBrains Rider
 # ==========================================
 .idea/
+
+# Private implementation plans. Keep only the official template.
+/docs/plans/*
+!/docs/plans/_template/
+/docs/plans/_template/*
+!/docs/plans/_template/plan.md
