@@ -1,0 +1,111 @@
+name: API CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: API CI (.NET ${{ matrix.major }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - major: 10
+            sdk: 10.0.405
+            install: 10.0.405
+          - major: 11
+            sdk: 11.0.101
+            # The net10.0 test host still needs the .NET 10 runtime.
+            install: |-
+              10.0.405
+              11.0.101
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar instalación aislada
+        run: |
+          root=$(mktemp -d "$RUNNER_TEMP/spendora.XXXXXXXX")
+          echo "DOTNET_INSTALL_DIR=$root" >> "$GITHUB_ENV"
+          echo "DOTNET_ROOT=$root" >> "$GITHUB_ENV"
+          echo "AUDIT_RESULT=$root/audit.txt" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ matrix.install }}
+          skip-lts-prepass: true
+
+      - name: Verificar SDK y runtimes
+        env:
+          EXPECTED_SDK: ${{ matrix.sdk }}
+          EXPECTED_LIST: ${{ matrix.install }}
+        run: |
+          dotnet --info
+          dotnet --list-sdks
+          dotnet --list-runtimes
+          dotnet --version
+          # latestMajor must only see the SDKs installed for this job.
+          if [[ "$(realpath "$(command -v dotnet)")" != "$DOTNET_INSTALL_DIR/dotnet" ||
+                "$DOTNET_ROOT" != "$DOTNET_INSTALL_DIR" ||
+                "$(dotnet --version)" != "$EXPECTED_SDK" ||
+                "$(dotnet --list-sdks | cut -d' ' -f1)" != "$EXPECTED_LIST" ]]; then
+            echo "::error::Se esperaba el SDK $EXPECTED_SDK en $DOTNET_INSTALL_DIR"
+            exit 1
+          fi
+          for runtime in Microsoft.NETCore.App Microsoft.AspNetCore.App; do
+            if ! dotnet --list-runtimes | grep -F "$runtime 10.0."; then
+              echo "::error::Falta $runtime 10.0"
+              exit 1
+            fi
+          done
+
+      - name: Restaurar y auditar dependencias
+        run: |
+          test ! -e "$AUDIT_RESULT"
+          dotnet restore spendora-api.slnx --configfile .github/ci/NuGet.Config --force --no-http-cache \
+            -p:Configuration=Release -p:RestoreUseStaticGraphEvaluation=false \
+            -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low \
+            -p:SpendoraCiAudit=true -p:SpendoraAuditResult="$AUDIT_RESULT" \
+            -warnAsError:NU1900,NU1903,NU1904,NU1905
+          # A missing solution target must fail even when restore succeeds.
+          if [[ ! -s "$AUDIT_RESULT" ]]; then
+            echo "::error::Falta la evidencia de auditoría"
+            exit 1
+          fi
+          evidence=$(cat "$AUDIT_RESULT")
+          expected=${evidence%% *}
+          if [[ ! "$expected" =~ ^[1-9][0-9]*$ || "$evidence" != "$expected $expected $expected 0" ]]; then
+            echo "::error::Los recuentos de auditoría son incoherentes"
+            exit 1
+          fi
+          echo "Proyectos esperados, restaurados y auditados: $expected. Omitidos: 0."
+
+      - name: Compilar en Release
+        env:
+          WarningsNotAsErrors: 'NU1901;NU1902'
+        run: >
+          dotnet build spendora-api.slnx --configuration Release --no-restore
+          -p:TreatWarningsAsErrors=true -p:CodeAnalysisTreatWarningsAsErrors=false
+
+      - name: Ejecutar pruebas con Microsoft.Testing.Platform
+        # The per-module minimum also rejects an all-skipped test suite.
+        run: >
+          dotnet test --solution spendora-api.slnx --configuration Release --no-build
+          --minimum-expected-tests 1 -- --minimum-expected-tests 1
